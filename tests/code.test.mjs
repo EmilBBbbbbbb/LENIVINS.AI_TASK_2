@@ -123,19 +123,10 @@ function createGasHarness({
         releaseLock: () => {},
       }),
     },
-    ContentService: {
-      MimeType: { TEXT: 'TEXT' },
-      createTextOutput: (text) => {
-        let mimeType = null;
-        return {
-          setMimeType(mt) {
-            mimeType = mt;
-            return this;
-          },
-          getContent: () => text,
-          getMimeType: () => mimeType,
-        };
-      },
+    HtmlService: {
+      createHtmlOutput: (html) => ({
+        getContent: () => html,
+      }),
     },
     Utilities: {
       formatDate: (date, tz, format) => {
@@ -187,11 +178,10 @@ function createGasHarness({
   };
 }
 
-test('doGet returns OK text response', () => {
+test('doGet returns OK HTML response', () => {
   const harness = createGasHarness();
   const res = harness.context.doGet({});
   assert.equal(res.getContent(), 'OK');
-  assert.equal(res.getMimeType(), 'TEXT');
 });
 
 test('/start, /start@iloyou0bot, and /help send greeting without writing to sheet', () => {

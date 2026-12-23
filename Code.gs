@@ -27,7 +27,7 @@ const DEFAULT_TIMEZONE = 'Europe/Moscow';
 /**
  * Healthcheck-обработчик для GET-запросов.
  * @param {GoogleAppsScript.Events.DoGet} e
- * @returns {GoogleAppsScript.Content.TextOutput}
+ * @returns {GoogleAppsScript.HTML.HtmlOutput}
  */
 function doGet(e) {
   return createOkResponse_();
@@ -35,9 +35,9 @@ function doGet(e) {
 
 /**
  * Основной обработчик Telegram Webhook (POST).
- * Всегда возвращает HTTP 200 OK, чтобы Telegram не копил ошибки доставки.
+ * Всегда возвращает прямой HTTP 200 OK через HtmlService, чтобы избежать 302-редиректа ContentService.
  * @param {GoogleAppsScript.Events.DoPost} e
- * @returns {GoogleAppsScript.Content.TextOutput}
+ * @returns {GoogleAppsScript.HTML.HtmlOutput}
  */
 function doPost(e) {
   try {
@@ -60,7 +60,7 @@ function doPost(e) {
       return createOkResponse_();
     }
 
-    const botToken = props.getProperty('BOT_TOKEN');
+    const botToken = (props.getProperty('BOT_TOKEN') || '').trim();
     if (!botToken) {
       console.error('BOT_TOKEN is not set in Script Properties');
       return createOkResponse_();
@@ -153,11 +153,11 @@ function setupSheet() {
 }
 
 /**
- * Возвращает ответ OK для Telegram Webhook.
- * @returns {GoogleAppsScript.Content.TextOutput}
+ * Возвращает прямой HTTP 200 OK для Telegram Webhook (без 302-редиректа ContentService).
+ * @returns {GoogleAppsScript.HTML.HtmlOutput}
  */
 function createOkResponse_() {
-  return ContentService.createTextOutput('OK').setMimeType(ContentService.MimeType.TEXT);
+  return HtmlService.createHtmlOutput('OK');
 }
 
 /**
